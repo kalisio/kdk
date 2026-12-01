@@ -53,11 +53,13 @@ export const i18n = {
     const fallbackLocale = getFallbackLocale()
     const locale = getLocale()
     this.i18n = createI18n({
+      legacy: false,
+      globalInjection: true,
       locale,
       fallbackLocale,
-      escapeParameterHtml: true,
+      escapeParameter: true,
       messages: await loadTranslationBundles(bundles, locale, fallbackLocale),
-      silentFallbackWarn: true
+      fallbackWarn: false
     })
     app.use(this.i18n)
     // Install Quasar langage pack
@@ -76,29 +78,41 @@ export const i18n = {
     messages = translation[fallbackLocale]
     if (messages) this.i18n.global.mergeLocaleMessage(fallbackLocale, messages)
   },
-  t (key, params) {
+  t (key, params = {}, options = {}) {
     if (!this.i18n) {
       logger.error('[KDK] i18n instance is not existing. Did you initialize it ?')
       return key
     }
-    return this.i18n.global.t(key, params)
+    return this.i18n.global.t(key, params, options)
   },
-  tc (key, choice) {
+  tc (key, choice, options = {}) {
     if (!this.i18n) {
       logger.error('[KDK] i18n instance is not existing. Did you initialize it ?')
       return key
     }
-    if (this.i18n.global.te(key)) return this.i18n.global.tc(key, choice)
-    if (this.i18n.global.te(key, this.i18n.global.fallbackLocale)) return this.i18n.global.tc(key, choice, this.i18n.global.fallbackLocale)
+    const { global } = this.i18n
+    const locale = options.locale ?? global.locale
+    if (global.te(key, locale)) {
+      return global.t(key, choice, options)
+    }
+    if (global.te(key, global.fallbackLocale)) {
+      return global.t(key, choice, { ...options, locale: global.fallbackLocale })
+    }
   },
-  tie (key, params) {
+  tie (key, params = {}, options = {}) {
     if (!this.i18n) {
       logger.error('[KDK] i18n instance is not existing. Did you initialize it ?')
       return key
     }
     if (_.isEmpty(key)) return key
-    if (this.i18n.global.te(key)) return this.i18n.global.t(key, params)
-    if (this.i18n.global.te(key, this.i18n.global.fallbackLocale)) return this.i18n.global.t(key, this.i18n.global.fallbackLocale, params)
+    const { global } = this.i18n
+    const locale = options.locale ?? global.locale
+    if (global.te(key, locale)) {
+      return global.t(key, params, options)
+    }
+    if (global.te(key, global.fallbackLocale)) {
+      return global.t(key, params, { ...options, locale: global.fallbackLocale })
+    }
     return key
   },
   localize (path) {
