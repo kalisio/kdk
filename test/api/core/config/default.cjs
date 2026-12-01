@@ -70,6 +70,20 @@ module.exports = {
     bucket: process.env.S3_BUCKET,
     getObjectPath: '/storage-objects'
   },
+  // Additional storage service config, uses the same bucket but a different prefix for testing purpose
+  otherStorage: {
+    s3Client: {
+      credentials: {
+        accessKeyId: process.env.S3_ACCESS_KEY || process.env.S3_ACCESS_KEY_ID,
+        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY
+      },
+      endpoint: process.env.S3_ENDPOINT,
+      region: process.env.S3_REGION,
+      signatureVersion: 'v4'
+    },
+    bucket: process.env.S3_BUCKET,
+    prefix: 'other-storage'
+  },
   'import-export': {
     s3Options: {
       s3Client: {

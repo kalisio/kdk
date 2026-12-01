@@ -49,20 +49,28 @@ export function decorateDistributedService (service) {
   return remoteService
 }
 
+// Creates a storage service, by default the 'storage' service configured by the 'storage' app config.
+// Can be used multiple times to create additional storage services (eg. targeting different buckets/credentials) by providing:
+// - name: name of the service, which also gives the default object route, ie. apiPath/name-objects,
+// - configKey: key of the app config to be used as service configuration (eg. s3Client, bucket, prefix, getObjectPath),
+//   inferred from the service name by default, eg. 'weatherDataStorage' for 'weather-data-storage'.
+// The underlying service implementation and hooks are the same as for the default storage service.
 export function createStorageService (options = {}) {
   const app = this
-  return app.createService('storage', Object.assign({
+  const { name = 'storage', ...serviceOptions } = options
+  return app.createService(name, Object.assign({
     servicesPath,
     modelsPath,
+    modelName: 'storage',
     methods: ['create', 'get', 'find', 'remove', 'createMultipartUpload', 'completeMultipartUpload', 'uploadPart', 'putObject', 'uploadFile', 'downloadFile'],
     events: ['multipart-upload-created', 'multipart-upload-completed', 'part-uploaded', 'object-put'],
     id: '_id'
-  }, options))
+  }, serviceOptions))
 }
 
 export function removeStorageService (options = {}) {
   const app = this
-  return app.removeService(app.getService('storage', options.context))
+  return app.removeService(app.getService(options.name || 'storage', options.context))
 }
 
 export function createMessagesService (options = {}) {
