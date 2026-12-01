@@ -71,10 +71,10 @@ export const i18n = {
       logger.error('[KDK] i18n instance is not existing. Did you initialize it ?')
       return
     }
-    const locale = this.i18n.global.locale
+    const locale = this.i18n.global.locale.value
     let messages = translation[locale]
     if (messages) this.i18n.global.mergeLocaleMessage(locale, messages)
-    const fallbackLocale = this.i18n.global.fallbackLocale
+    const fallbackLocale = this.i18n.global.fallbackLocale.value
     messages = translation[fallbackLocale]
     if (messages) this.i18n.global.mergeLocaleMessage(fallbackLocale, messages)
   },
@@ -91,12 +91,13 @@ export const i18n = {
       return key
     }
     const { global } = this.i18n
-    const locale = options.locale ?? global.locale
+    const locale = options.locale ?? global.locale.value
+    const fallbackLocale = global.fallbackLocale.value
     if (global.te(key, locale)) {
       return global.t(key, choice, options)
     }
-    if (global.te(key, global.fallbackLocale)) {
-      return global.t(key, choice, { ...options, locale: global.fallbackLocale })
+    if (global.te(key, fallbackLocale)) {
+      return global.t(key, choice, { ...options, locale: fallbackLocale })
     }
   },
   tie (key, params = {}, options = {}) {
@@ -106,12 +107,13 @@ export const i18n = {
     }
     if (_.isEmpty(key)) return key
     const { global } = this.i18n
-    const locale = options.locale ?? global.locale
+    const locale = options.locale ?? global.locale.value
+    const fallbackLocale = global.fallbackLocale.value
     if (global.te(key, locale)) {
       return global.t(key, params, options)
     }
-    if (global.te(key, global.fallbackLocale)) {
-      return global.t(key, params, { ...options, locale: global.fallbackLocale })
+    if (global.te(key, fallbackLocale)) {
+      return global.t(key, params, { ...options, locale: fallbackLocale })
     }
     return key
   },
@@ -120,12 +122,13 @@ export const i18n = {
       logger.error('[KDK] i18n instance is not existing. Did you initialize it ?')
       return path
     }
+    const { global } = this.i18n
     const index = path.lastIndexOf('.')
     const baseName = index > 0 ? path.substring(0, index) : path
     const extName = index > 0 ? path.substring(index, path.length) : ''
     return [
-      `${baseName}_${this.i18n.global.locale}${extName}`,
-      `${baseName}_${this.i18n.global.fallbackLocale}${extName}`,
+      `${baseName}_${global.locale.value}${extName}`,
+      `${baseName}_${global.fallbackLocale.value}${extName}`,
       path
     ]
   }
