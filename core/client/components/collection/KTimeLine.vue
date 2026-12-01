@@ -167,7 +167,6 @@
 
 <script setup>
 import _ from 'lodash'
-import moment from 'moment'
 import { ref, computed, watch, toRefs, onBeforeMount, onBeforeUnmount } from 'vue'
 import { useQuasar } from 'quasar'
 import { useCollection } from '../../composables'
@@ -340,14 +339,17 @@ function getColor (item) {
 }
 function getHeading (item) {
   if (!props.heading) return null
-  const currentTimestamp = moment(_.get(item, _.get(props.schema, 'timestampField')))
-  if (!currentTimestamp || !currentTimestamp.isValid()) return false
-  const heading = _.capitalize(currentTimestamp.format('MMMM, YYYY'))
-  if (!item.previous) return heading
-  const previousTimestamp = moment(_.get(item.previous, _.get(props.schema, 'timestampField')))
-  if (!previousTimestamp || !previousTimestamp.isValid()) return heading
-  if (currentTimestamp.year() !== previousTimestamp.year()) return heading
-  if (currentTimestamp.month() !== previousTimestamp.month()) return heading
+  const timestampField = _.get(props.schema, 'timestampField')
+  const timestamp = _.get(item, timestampField)
+  if (!timestamp) return null
+  const currentTimestamp = Time.convertToLocal(timestamp)
+  if (!currentTimestamp.isValid()) return null
+  const heading = _.capitalize(currentTimestamp.format('MMMM YYYY'))
+  const previous = _.get(item.previous, timestampField)
+  if (!previous) return heading
+  const previousTimestamp = Time.convertToLocal(previous)
+  if (!previousTimestamp.isValid()) return heading
+  if (!currentTimestamp.isSame(previousTimestamp, 'month')) return heading
   return null
 }
 function onScroll () {
