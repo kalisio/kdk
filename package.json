@@ -178,9 +178,5 @@
     "sass-embedded": "^1.32.12",
     "shx": "^0.3.2",
     "standard": "catalog:"
-  },
-  "metaWorkspace": {
-    "version": "0.11.0",
-    "syncedAt": "2026-10-30T15:04:58.886Z"
   }
 }
