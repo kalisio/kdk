@@ -177,8 +177,8 @@ export function createShape (options) {
     const opacity = options.icon.opacity || 1
     iconTag += `style="position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); opacity: ${opacity}; ${specificStyle}"`
     iconTag += '/>'
-  } else if (options.icon && !hasUrlIcon && !hasClassesIcon) {
-    logger.warn('[KDK] icon must contain either the \'classes\' property or the \'url\' property')
+  } else if (options.icon && !hasUrlIcon && !hasClassesIcon && !hasSymbolIcon) {
+    logger.warn('[KDK] icon must contain one of \'classes\', \'url\' or \'symbol\' property')
   }
   // Render text, when there is no shape to embed it into
   let textTag = ''
