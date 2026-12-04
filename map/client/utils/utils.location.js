@@ -74,7 +74,7 @@ export function formatForwardGeocodingResult (result) {
       logger.warn('[KDK] invalid geocoding result: missing \'geokoder.matchProp\' property')
       return
     }
-    label = _.get(properties, result.geokoder.matchProp, '')
+    label = _.get(result, result.geokoder.matchProp, '')
   }
   return label
 }
