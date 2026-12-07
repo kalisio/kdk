@@ -2,8 +2,6 @@ import { getCssVar } from 'quasar'
 import { getLogger } from '@kalisio/common-core/runtime'
 import { Palette, CSS_COLORS, color } from '@kalisio/common-graphics'
 
-console.log(color)
-
 export const QuasarPalette = {
   red: '#f44336',
   'red-1': '#ffebee',
