@@ -139,7 +139,8 @@ export function baseActivity (name) {
         Layout.setPageMode(mode)
       },
       configurePage () {
-        if (_.has(this.activityOptions, 'page')) Layout.setPage(_.get(this.activityOptions, 'page'), this)
+        // Always set it so that the default app layout applies when the activity does not define it (see #1370)
+        Layout.setPage(_.get(this.activityOptions, 'page'), this)
       },
       clearPage () {
         Layout.setPage(null)
@@ -154,7 +155,8 @@ export function baseActivity (name) {
         Layout.setStickiesMode(mode)
       },
       configureStickies () {
-        if (_.has(this.activityOptions, 'stickies')) Layout.setStickies(_.get(this.activityOptions, 'stickies'), this)
+        // Always set it so that the default app layout applies when the activity does not define it (see #1370)
+        Layout.setStickies(_.get(this.activityOptions, 'stickies'), this)
       },
       clearStickies () {
         Layout.clearStickies()
@@ -166,7 +168,8 @@ export function baseActivity (name) {
         Layout.setFab({ content, mode, filter }, this)
       },
       configureFab () {
-        if (_.has(this.activityOptions, 'fab')) Layout.setFab(_.get(this.activityOptions, 'fab'), this)
+        // Always set it so that the default app layout applies when the activity does not define it (see #1370)
+        Layout.setFab(_.get(this.activityOptions, 'fab'), this)
       },
       clearFab () {
         Layout.setFab(null)
