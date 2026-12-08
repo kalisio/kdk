@@ -20,13 +20,15 @@ export function baseActivity (name) {
         Layout.setPadding(true)
       },
       configureHeader () {
-        if (_.has(this.activityOptions, 'header')) Layout.setHeader(_.get(this.activityOptions, 'header'), this)
+        // Always set it so that the default app layout applies when the activity does not define it (see #1370)
+        Layout.setHeader(_.get(this.activityOptions, 'header'), this)
       },
       clearHeader () {
         Layout.setHeader(null)
       },
       configureFooter () {
-        if (_.has(this.activityOptions, 'footer')) Layout.setFooter(_.get(this.activityOptions, 'footer'), this)
+        // Always set it so that the default app layout applies when the activity does not define it (see #1370)
+        Layout.setFooter(_.get(this.activityOptions, 'footer'), this)
       },
       clearFooter () {
         Layout.setFooter(null)
