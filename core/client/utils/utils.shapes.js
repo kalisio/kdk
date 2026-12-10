@@ -39,6 +39,12 @@ function getSize (size) {
   if (!Array.isArray(size)) return { width: _.toNumber(size), height: _.toNumber(size) }
   return { width: _.toNumber(size[0]), height: _.toNumber(size[1]) }
 }
+// Overlays rendered by common-graphics are square and only accept a single number
+function getOverlaySize (size) {
+  if (_.isNil(size)) return undefined
+  const { width, height } = getSize(size)
+  return Math.max(width, height)
+}
 
 /*
  Utility to create a shape with the following options:
@@ -49,7 +55,7 @@ function getSize (size) {
   - opacity: Number - the fill opacity
   - stroke: Object specifying the stroke properties
     - color: String - the stroke color
-    - width: Number - the stroke width - 0
+    - width: Number - the stroke width in pixel, must be lower than the shape size - 1
     - opacity: Number - the stroke opacity - 1
     - cap: String - the stroke linecap - 'butt'
     - join: String - the stroke linejoin - 'miter'
@@ -58,6 +64,7 @@ function getSize (size) {
   - icon: Object specifying an icon overlay, can also be a custom L.Icon object instance
     - classes: String - the icon class
     - url: String - the icon url
+    - symbol: String - the reference to an external SVG symbol, e.g. 'icons.svg#home'
     - color: String - the icon color (classes only, ignored when shape is set with a url icon)
     - opacity: Number - the icon opacity (only applied when shape is 'none', ignored otherwise)
     - size: Number - the icon size in pixel - 14
@@ -71,8 +78,8 @@ function getSize (size) {
   - html: Object specifying an html overlay
 
   Note: unlike the previous implementation, icon/text rotation and translation overrides (except
-  for a text without shape), the 'symbol' icon type and custom inline shape objects are no longer
-  supported, as the underlying @kalisio/common-graphics shape renderer has no equivalent.
+  for a text without shape) and custom inline shape objects are no longer supported.
+  Returns undefined when the shape cannot be created.
 */
 export function createShape (options) {
   // Check arguments
@@ -89,7 +96,8 @@ export function createShape (options) {
   const hasUrlIcon = options.icon && !_.isEmpty(options.icon.url)
   const hasClassesIcon = options.icon && !_.isEmpty(options.icon.classes)
   const hasSymbolIcon = options.icon && !_.isEmpty(options.icon.symbol)
-  const hasText = options.text && !_.isEmpty(options.text.label)
+  // Do not use _.isEmpty() here as it returns true for any number, which would drop numeric labels
+  const hasText = options.text && !_.isNil(options.text.label) && options.text.label !== ''
   if (hasShape) {
     let shapeName = options.shape
     if (typeof shapeName !== 'string' || !shapeFactory.has(shapeName)) {
@@ -98,7 +106,9 @@ export function createShape (options) {
     }
     const params = { shape: shapeName }
     if (options.size) params.size = [getSize(options.size).width, getSize(options.size).height]
-    else if (options.radius) params.radius = options.radius
+    else if (options.radius) params.radius = _.toNumber(options.radius)
+    // Otherwise common-graphics would fall back to its own default size (50px)
+    else params.size = [defaultSize.width, defaultSize.height]
     params.color = options.color ? getHtmlColor(options.color) : 'none'
     if (!_.isNil(options.opacity)) params.opacity = options.opacity
     if (options.stroke) {
@@ -106,7 +116,7 @@ export function createShape (options) {
       if (strokeColor !== 'transparent') {
         params.stroke = {
           color: strokeColor,
-          width: Math.ceil(options.stroke.width || 1),
+          width: options.stroke.width || 1,
           opacity: options.stroke.opacity,
           dashArray: options.stroke.dashArray,
           dashOffset: options.stroke.dashOffset,
@@ -121,19 +131,20 @@ export function createShape (options) {
       params.icon = {
         classes: options.icon.classes,
         color: getHtmlColor(options.icon.color, defaultColor),
-        size: options.icon.size || defaultIconSize
+        size: getOverlaySize(options.icon.size) || defaultIconSize
       }
     } else if (hasUrlIcon) {
+      // Url and symbol icons fill the whole shape when no size is given
       params.icon = {
         url: options.icon.url,
-        size: options.icon.size || defaultIconSize
+        size: getOverlaySize(options.icon.size)
       }
     } else if (hasSymbolIcon) {
       params.icon = {
         symbol: options.icon.symbol,
         color: getHtmlColor(options.icon.color, defaultColor),
         opacity: options.icon.opacity || 1.0,
-        size: options.icon.size || defaultIconSize
+        size: getOverlaySize(options.icon.size)
       }
     }
     if (hasText) {
@@ -143,10 +154,17 @@ export function createShape (options) {
         size: options.text.size || defaultTextSize
       }
     }
-    const shape = shapeFactory.build(params)
+    let shape
+    try {
+      shape = shapeFactory.build(params)
+      svgContent = shape.toSVG()
+    } catch (error) {
+      // e.g. invalid size or stroke width not lower than the shape size
+      logger.warn(`[KDK] unable to create the shape: ${error.message}`)
+      return
+    }
     size = { width: shape.width, height: shape.height }
     anchor = shape.anchor || anchor
-    svgContent = shape.toSVG()
   } else if (options.size) {
     size = getSize(options.size)
   } else if (options.radius) {
@@ -176,7 +194,15 @@ export function createShape (options) {
     }
     const opacity = options.icon.opacity || 1
     iconTag += `style="position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); opacity: ${opacity}; ${specificStyle}"`
-    iconTag += '/>'
+    // <i> is not a void element, it must be explicitly closed otherwise the following overlays end up inside it
+    iconTag += hasUrlIcon ? '/>' : '></i>'
+  } else if (hasSymbolIcon && !hasShape) {
+    const iconSize = options.icon.size ? getSize(options.icon.size) : size
+    const color = getHtmlColor(options.icon.color, defaultColor)
+    const opacity = options.icon.opacity || 1
+    iconTag = `<svg width="${iconSize.width}" height="${iconSize.height}" fill="${color}" `
+    iconTag += `style="position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); opacity: ${opacity};">`
+    iconTag += `<use href="${options.icon.symbol}"/></svg>`
   } else if (options.icon && !hasUrlIcon && !hasClassesIcon && !hasSymbolIcon) {
     logger.warn('[KDK] icon must contain one of \'classes\', \'url\' or \'symbol\' property')
   }

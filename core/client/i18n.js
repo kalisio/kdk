@@ -62,6 +62,9 @@ export const i18n = {
       fallbackWarn: false
     })
     app.use(this.i18n)
+    app.config.globalProperties.$te = this.i18n.global.te
+    app.config.globalProperties.$tie = this.tie.bind(this)
+    app.config.globalProperties.$tc = this.tc.bind(this)
     // Install Quasar langage pack
     const languagePackInstalled = await installQuasarLanguage(getLocale(false), locale)
     if (!languagePackInstalled) await installQuasarLanguage(getFallbackLocale(false), fallbackLocale)
