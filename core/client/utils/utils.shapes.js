@@ -52,6 +52,7 @@ function getOverlaySize (size) {
   - shape: String - name of a predefined shape (see the 'Shapes' export), or 'none'
   - key: String - cache key to reuse the rendered SVG, it must be different for each rendering configuration
     (shape, size, colors, stroke, icon, text...), see @kalisio/common-graphics' ShapeFactory.build() for details
+  - anchor: String - position of the shape located at its coordinates, e.g. 'middle-center', overriding the one of the shape
   - size : Array - [width, height] of the maker
   - radius: Number - the radius to compute a "visual" size. If the size is defined, the radius is omitted.
   - color: String - the fill color
@@ -170,7 +171,8 @@ export function createShape (options) {
       return
     }
     size = { width: shape.width, height: shape.height }
-    anchor = shape.anchor || anchor
+    // The anchor given by the caller, e.g. through the point style, takes precedence over the one of the shape
+    anchor = options.anchor || shape.anchor || anchor
   } else if (options.size) {
     size = getSize(options.size)
   } else if (options.radius) {

@@ -35,6 +35,7 @@ Generates an HTML string representing a styled SVG shape with optional overlays,
 |--------|------|---------|-------------|
 | `shape` | `string \| Object` | — | Predefined shape name (from `Shapes`) or a custom shape object with `viewBox`, `content`, and optional `translation`, `rotation`. |
 | `key` | `string` | | Cache key to reuse the rendered SVG. It is managed by the caller and must differ for each rendering configuration (shape, size, colors, stroke, icon, text). |
+| `anchor` | `string` | shape anchor | Position of the shape located at its coordinates, e.g. `middle-center` or `bottom-center`. Overrides the anchor of the shape, e.g. to center a pin. |
 | `size` | `Array` | — | `[width, height]` in pixels. Overrides `radius`. |
 | `radius` | `number` | — | Used to compute size via the shape's `radiusToSize` function (default: `radius * 2`). Ignored if `size` is set. |
 | `color` | `string` | `none` | Fill color. Accepts Quasar palette names, HTML color names, or CSS color values. |
