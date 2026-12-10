@@ -89,4 +89,13 @@ describe('utils.shapes', () => {
     const shape = createShape({ shape: '__test-shape', size: 10 })
     expect(shape.html).toContain('<rect width="10" height="10" fill="green" />')
   })
+
+  it('reuses the rendered shape for a given key', () => {
+    const shape = createShape({ shape: 'circle', color: 'red', size: 24, key: '__test-key' })
+    // Same key, the cached rendering is returned whatever the options
+    const cached = createShape({ shape: 'circle', color: 'blue', size: 24, key: '__test-key' })
+    expect(cached.html).toBe(shape.html)
+    const other = createShape({ shape: 'circle', color: 'blue', size: 24, key: '__test-other-key' })
+    expect(other.html).not.toBe(shape.html)
+  })
 })

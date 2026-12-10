@@ -6,7 +6,7 @@ The `utils.shapes.js` module provides tools for generating HTML/SVG map marker s
 
 ## `Shapes`
 
-A catalog of predefined SVG shape definitions. Each entry contains a `viewBox` array, an SVG `content` string, and optional `radiusToSize`, `icon`/`text` translation defaults, and `anchor` properties.
+The names of the available shapes, rendered by the [`ShapeFactory`](https://github.com/kalisio/common-ekosystem/tree/master/packages/common-graphics) of `@kalisio/common-graphics`.
 
 | Name | Description |
 |------|-------------|
@@ -21,6 +21,7 @@ A catalog of predefined SVG shape definitions. Each entry contains a `viewBox` a
 | `star` | A five-pointed star. |
 | `marker-pin` | A map pin (teardrop) shape. Anchor: `bottom-center`. |
 | `square-pin` | A rounded speech-bubble pin. Anchor: `bottom-center`. |
+| `round-pin` | A pin with a round head and a thin tail. Anchor: `bottom-center`. |
 
 ## Functions
 
@@ -33,11 +34,12 @@ Generates an HTML string representing a styled SVG shape with optional overlays,
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `shape` | `string \| Object` | — | Predefined shape name (from `Shapes`) or a custom shape object with `viewBox`, `content`, and optional `translation`, `rotation`. |
+| `key` | `string` | | Cache key to reuse the rendered SVG. It is managed by the caller and must differ for each rendering configuration (shape, size, colors, stroke, icon, text). |
 | `size` | `Array` | — | `[width, height]` in pixels. Overrides `radius`. |
 | `radius` | `number` | — | Used to compute size via the shape's `radiusToSize` function (default: `radius * 2`). Ignored if `size` is set. |
 | `color` | `string` | `none` | Fill color. Accepts Quasar palette names, HTML color names, or CSS color values. |
 | `opacity` | `number` | — | Fill opacity (0–1). |
-| `stroke` | `Object` | — | Stroke style: `{ color, width, opacity, cap, join, dashArray, dashOffset }`. |
+| `stroke` | `Object` | — | Stroke style: `{ color, width, opacity, cap, join, dashArray, dashOffset, alignment }`. `alignment` is `center` (default) to draw the stroke across the outline or `inner` to draw it inside the shape. |
 | `icon` | `Object` | — | Icon overlay: `{ classes, url, symbol, color, opacity, size, translation, rotation }`. Provide `classes` for font icons, `url` for image icons, or `symbol` for SVG `<use>` references. |
 | `text` | `Object` | — | Text overlay: `{ label, classes, color, size, translation, rotation }`. |
 | `html` | `string` | — | Arbitrary HTML overlay centered within the shape. |

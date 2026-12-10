@@ -23,7 +23,8 @@ export const Shapes = {
   'triangle-right': true,
   star: true,
   'marker-pin': true,
-  'square-pin': true
+  'square-pin': true,
+  'round-pin': true
 }
 
 // Register a custom shape on top of the predefined catalog above, see @kalisio/common-graphics' ShapeFactory.register() for details.
@@ -49,6 +50,8 @@ function getOverlaySize (size) {
 /*
  Utility to create a shape with the following options:
   - shape: String - name of a predefined shape (see the 'Shapes' export), or 'none'
+  - key: String - cache key to reuse the rendered SVG, it must be different for each rendering configuration
+    (shape, size, colors, stroke, icon, text...), see @kalisio/common-graphics' ShapeFactory.build() for details
   - size : Array - [width, height] of the maker
   - radius: Number - the radius to compute a "visual" size. If the size is defined, the radius is omitted.
   - color: String - the fill color
@@ -61,6 +64,7 @@ function getOverlaySize (size) {
     - join: String - the stroke linejoin - 'miter'
     - dashArray: String - the stroke dasharray - 'none'
     - dashOffset: Number - the stroke dashoffset - 0
+    - alignment: String - 'center' to draw the stroke across the outline, 'inner' to draw it inside the shape - 'center'
   - icon: Object specifying an icon overlay, can also be a custom L.Icon object instance
     - classes: String - the icon class
     - url: String - the icon url
@@ -105,6 +109,7 @@ export function createShape (options) {
       shapeName = 'circle'
     }
     const params = { shape: shapeName }
+    if (options.key) params.key = options.key
     if (options.size) params.size = [getSize(options.size).width, getSize(options.size).height]
     else if (options.radius) params.radius = _.toNumber(options.radius)
     // Otherwise common-graphics would fall back to its own default size (50px)
@@ -121,7 +126,8 @@ export function createShape (options) {
           dashArray: options.stroke.dashArray,
           dashOffset: options.stroke.dashOffset,
           lineCap: options.stroke.cap,
-          lineJoin: options.stroke.join
+          lineJoin: options.stroke.join,
+          alignment: options.stroke.alignment
         }
       }
     }
