@@ -17,12 +17,13 @@ export const popup = {
         const popupStyle = _.merge({},
           _.get(this, 'activityOptions.engine.popup'),
           cesiumOptions.popup, properties.popup)
+        // The compiler is built from the layer template only, a template given by a feature is ignored as it is evaluated as code
+        const compiler = _.get(cesiumOptions, 'popup.compiler')
         // Default content
         let text = popupStyle.text
         // Custom list given ?
         if (!text) {
-          if (popupStyle.template) {
-            const compiler = popupStyle.compiler
+          if (compiler) {
             // The whole feature is lost by Cesium so that top-level properties have disappeared
             // but we try to keep track of it eg in GeoJson layers
             text = compiler({ feature: entity.feature || { properties }, properties, $t: this.$t, Units, Time, moment })
@@ -37,7 +38,7 @@ export const popup = {
         if (!text) text = getTextTable(properties)
         if (!text) return null // Nothing to be displayed
         popup = Object.assign({
-          text: text,
+          text,
           show: true
         }, popupStyle.options)
       }

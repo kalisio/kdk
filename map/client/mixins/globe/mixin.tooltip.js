@@ -42,14 +42,15 @@ export const tooltip = {
         // Otherwise merge options
         const tooltipStyle = _.merge({}, _.get(this, 'activityOptions.engine.tooltip', {}),
           cesiumOptions.tooltip, properties.tooltip)
+        // The compiler is built from the layer template only, a template given by a feature is ignored as it is evaluated as code
+        const compiler = _.get(cesiumOptions, 'tooltip.compiler')
         // Default content
         let text = tooltipStyle.text
         if (!text) {
           if (tooltipStyle.property) {
             text = _.get(properties, tooltipStyle.property)
             if (text && (typeof text.toString === 'function')) text = text.toString()
-          } else if (tooltipStyle.template) {
-            const compiler = tooltipStyle.compiler
+          } else if (compiler) {
             // The whole feature is lost by Cesium so that top-level properties have disappeared
             // but we try to keep track of it eg in GeoJson layers
             text = compiler({ feature: entity.feature || { properties }, properties, $t: this.$t, Units, Time, moment })

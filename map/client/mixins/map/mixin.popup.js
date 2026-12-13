@@ -3,6 +3,7 @@ import _ from 'lodash'
 import moment from 'moment'
 import { Time, Units } from '../../../../core/client/index.js'
 import { getHtmlTable } from '../../utils.map.js'
+import { sanitizeFeatureHtml } from '../../../common/index.js'
 
 export const popup = {
   methods: {
@@ -17,20 +18,22 @@ export const popup = {
         // Otherwise merge options
         const popupStyle = Object.assign({}, _.get(this, 'activityOptions.engine.popup'),
           leafletOptions.popup, properties.popup)
-        // Default content
+        // The compiler is built from the layer template only, a template given by a feature is ignored as it is evaluated as code
+        const compiler = _.get(leafletOptions, 'popup.compiler')
+        // Default content, HTML content given by features is sanitized upfront, eg by the API when they are stored
         let html = popupStyle.html
         // Custom list given ?
         if (!html) {
-          if (popupStyle.template) {
-            const compiler = popupStyle.compiler
-            html = compiler({ properties, feature, $t: this.$t, Units, Time, moment })
+          if (compiler) {
+            // Templates might output property values as HTML, eg <%= properties.name %>
+            html = sanitizeFeatureHtml(compiler({ properties, feature, $t: this.$t, Units, Time, moment }))
           } else if (popupStyle.pick) {
             properties = _.pick(properties, popupStyle.pick)
           } else if (popupStyle.omit) {
             properties = _.omit(properties, popupStyle.omit)
           }
         }
-        // Default HTML table if no template
+        // Default HTML table if no template, property values are escaped
         if (!html) html = getHtmlTable(properties)
         if (!html) return null // Nothing to be displayed
         // Configured or default style
