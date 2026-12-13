@@ -166,9 +166,14 @@ describe('core:push', () => {
       subscriptionProperty: 'subscriptions',
       subscriptionFilter: { _id: user._id }
     })
-    const users = await usersService.find({ query: { email: gmailUser } })
-    expect(users.data.length > 0).beTrue()
-    user = users.data[0]
+    // feathers-webpush 1.x does not await the removal of expired subscriptions, so wait for it
+    for (let i = 0; i < 20; i++) {
+      const users = await usersService.find({ query: { email: gmailUser } })
+      expect(users.data.length > 0).beTrue()
+      user = users.data[0]
+      if (user.subscriptions.length === 1) break
+      await new Promise(resolve => setTimeout(resolve, 250))
+    }
     // Check that expired subscriptions have been deleted
     expect(user.subscriptions.length === 1).beTrue()
     expect(operation).toExist()
